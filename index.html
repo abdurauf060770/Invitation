@@ -1,0 +1,1398 @@
+```html
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Uchrashuvga Taklif ❤️</title>
+    <style>
+        /* =========================================================
+           1. ASOSIY STILLAR (Tashqi kutubxonasiz, 100% offline/online)
+           ========================================================= */
+        :root {
+            --bg-1: #fff1f2;
+            --bg-2: #ffe4e6;
+            --bg-3: #fce7f3;
+            --bg-4: #fdf2f8;
+            --accent: #e11d48;
+            --accent-light: #fb7185;
+            --accent-soft: #ffe4e6;
+            --text-dark: #1f2937;
+            --text-muted: #6b7280;
+            --card-bg: rgba(255, 255, 255, 0.86);
+            --border-glass: rgba(255, 255, 255, 0.9);
+            --shadow-card: 0 20px 50px -15px rgba(225, 29, 72, 0.22);
+            --radius-xl: 28px;
+            --radius-lg: 18px;
+            --radius-md: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100dvh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 38%, var(--bg-3) 72%, var(--bg-4) 100%);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            position: relative;
+        }
+
+        /* Orqa fondagi suzuvchi yurakchalar */
+        .bg-float-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .bg-float-item {
+            position: absolute;
+            bottom: -40px;
+            opacity: 0;
+            animation: floatUp linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0.8) rotate(0deg);
+                opacity: 0;
+            }
+            15% { opacity: 0.45; }
+            85% { opacity: 0.35; }
+            100% {
+                transform: translateY(-110dvh) scale(1.15) rotate(25deg);
+                opacity: 0;
+            }
+        }
+
+        /* Har bosishda chiqadigan zarrachalar (yurak, gul, yulduzcha) */
+        .tap-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            line-height: 1;
+            will-change: transform, opacity;
+            animation: particleBurst var(--dur, 850ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes particleBurst {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+            }
+            25% {
+                opacity: 1;
+                transform: translate(calc(-50% + var(--tx-mid)), calc(-50% + var(--ty-mid))) scale(1.2) rotate(var(--rot-mid));
+            }
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.55) rotate(var(--rot));
+            }
+        }
+
+        /* Asosiy glassmorphic karta */
+        .app-shell {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+        }
+
+        .card {
+            position: relative;
+            width: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid var(--border-glass);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-card);
+            padding: 28px 22px;
+            overflow: hidden;
+        }
+
+        /* Ekranlarni ko'rsatish / yashirish */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: screenIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes screenIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* =========================================================
+           2. TUMANLI OYNA (CANVAS OVERLAY)
+           ========================================================= */
+        #fog-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 50;
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            touch-action: none;
+            transition: opacity 0.65s ease, visibility 0.65s ease;
+        }
+
+        #fog-overlay.hidden-fog {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        #fog-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            cursor: grab;
+        }
+
+        #fog-canvas:active {
+            cursor: grabbing;
+        }
+
+        .fog-ui {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .fog-badge {
+            background: rgba(255, 255, 255, 0.86);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 22px;
+            padding: 18px 20px;
+            max-width: 290px;
+            box-shadow: 0 12px 30px -10px rgba(225, 29, 72, 0.18);
+        }
+
+        .wipe-hand {
+            font-size: 38px;
+            display: inline-block;
+            margin-bottom: 8px;
+            animation: wipeMove 1.7s ease-in-out infinite;
+        }
+
+        @keyframes wipeMove {
+            0%, 100% { transform: translateX(-14px) rotate(-10deg); }
+            50% { transform: translateX(14px) rotate(10deg); }
+        }
+
+        .fog-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--accent);
+            line-height: 1.35;
+            margin-bottom: 6px;
+        }
+
+        .fog-sub {
+            font-size: 12.5px;
+            color: #9f1239;
+            opacity: 0.82;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .fog-progress-track {
+            width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(244, 63, 94, 0.14);
+            overflow: hidden;
+        }
+
+        .fog-progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #fb7185, #e11d48);
+            transition: width 0.12s linear;
+        }
+
+        /* =========================================================
+           3. ASOSIY SAVOL EKRANI
+           ========================================================= */
+        .center {
+            text-align: center;
+        }
+
+        .hero-emoji {
+            font-size: 62px;
+            display: inline-block;
+            margin-bottom: 10px;
+            animation: heartbeat 2.4s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.09); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.06); }
+        }
+
+        .pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        h1.main-heading {
+            font-size: 26px;
+            line-height: 1.25;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+        }
+
+        .sub-message {
+            font-size: 14.5px;
+            font-weight: 600;
+            color: var(--accent);
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 6px;
+            line-height: 1.4;
+        }
+
+        .btn-row {
+            margin-top: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-yes {
+            border: none;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: 800;
+            padding: 15px 30px;
+            cursor: pointer;
+            box-shadow: 0 12px 24px -8px rgba(225, 29, 72, 0.45);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .btn-yes:active {
+            transform: scale(0.95);
+        }
+
+        .btn-no {
+            border: 1.5px solid #e5e7eb;
+            border-radius: var(--radius-lg);
+            background: #f3f4f6;
+            color: #4b5563;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 14px 24px;
+            cursor: pointer;
+            transition: transform 0.22s ease, background 0.18s ease, font-size 0.22s ease;
+        }
+
+        .btn-no:active {
+            transform: scale(0.95);
+        }
+
+        /* =========================================================
+           4. KO'P BOSQICHLI TANLOV EKRANI
+           ========================================================= */
+        .step-header {
+            margin-bottom: 18px;
+        }
+
+        .step-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .step-badge {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        .btn-back {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 6px 8px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: color 0.18s ease, background 0.18s ease;
+        }
+
+        .btn-back:hover {
+            color: var(--accent);
+            background: rgba(244, 63, 94, 0.08);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: #ffe4e6;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 25%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #fb7185, #e11d48);
+            transition: width 0.3s ease;
+        }
+
+        .step-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            line-height: 1.25;
+        }
+
+        .step-subtitle {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            border: 2px solid #ffe4e6;
+            background: #ffffff;
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .option-btn:hover {
+            border-color: #fda4af;
+        }
+
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+
+        .option-btn.selected {
+            border-color: #f43f5e;
+            background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+            box-shadow: 0 8px 18px -8px rgba(244, 63, 94, 0.35);
+        }
+
+        .option-label {
+            font-size: 15px;
+            font-weight: 700;
+            color: #374151;
+            line-height: 1.3;
+        }
+
+        .radio-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid #fecdd3;
+            flex-shrink: 0;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn.selected .radio-dot {
+            border-color: #e11d48;
+            background: #e11d48;
+        }
+
+        .option-btn.selected .radio-dot::after {
+            content: "";
+            position: absolute;
+            inset: 4px;
+            border-radius: 50%;
+            background: #ffffff;
+        }
+
+        /* =========================================================
+           5. YAKUNIY CHIPTA EKRANI
+           ========================================================= */
+        .ticket {
+            background: linear-gradient(135deg, #fff1f2 0%, #fdf2f8 100%);
+            border: 2px dashed #fda4af;
+            border-radius: 22px;
+            padding: 18px;
+            margin: 18px 0 20px;
+            text-align: left;
+        }
+
+        .ticket-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 9px 0;
+        }
+
+        .ticket-row:not(:last-child) {
+            border-bottom: 1px solid rgba(251, 113, 133, 0.25);
+        }
+
+        .ticket-icon {
+            font-size: 20px;
+            line-height: 1.2;
+            flex-shrink: 0;
+        }
+
+        .ticket-label {
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #fb7185;
+            margin-bottom: 2px;
+        }
+
+        .ticket-value {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-dark);
+            line-height: 1.3;
+        }
+
+        .btn-primary-full {
+            width: 100%;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            font-size: 15px;
+            font-weight: 800;
+            color: #ffffff;
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            box-shadow: 0 10px 22px -8px rgba(225, 29, 72, 0.45);
+            cursor: pointer;
+            transition: transform 0.16s ease, filter 0.16s ease;
+        }
+
+        .btn-primary-full:active {
+            transform: scale(0.97);
+        }
+
+        .btn-ghost-full {
+            width: 100%;
+            margin-top: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13.5px;
+            font-weight: 700;
+            padding: 10px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: color 0.16s ease, background 0.16s ease;
+        }
+
+        .btn-ghost-full:hover {
+            color: var(--accent);
+            background: rgba(244, 63, 94, 0.06);
+        }
+
+        .btn-telegram-full {
+            width: 100%;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 13px 18px;
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #ffffff;
+            background: linear-gradient(135deg, #2aabee, #229ed9);
+            box-shadow: 0 10px 20px -8px rgba(34, 158, 217, 0.45);
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.16s ease, filter 0.16s ease;
+        }
+
+        .btn-telegram-full:active {
+            transform: scale(0.97);
+        }
+
+        /* Toast xabarnoma */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translate(-50%, 16px);
+            background: #1f2937;
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 600;
+            padding: 12px 20px;
+            border-radius: 999px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 10000;
+            white-space: nowrap;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Orqa fondagi suzuvchi yuraklar va gullar -->
+    <div id="bg-float-layer" class="bg-float-layer" aria-hidden="true"></div>
+
+    <main class="app-shell">
+        <div class="card" id="main-card">
+
+            <!-- =====================================================
+                 1-EKRAN: TUMANLI OYNA (CANVAS OVERLAY)
+                 ===================================================== -->
+            <div id="fog-overlay">
+                <canvas id="fog-canvas"></canvas>
+                <div class="fog-ui" id="fog-ui">
+                    <div class="fog-badge">
+                        <span class="wipe-hand">👋</span>
+                        <div class="fog-title">Ekranni barmog‘ingiz bilan artib tozalang ✨</div>
+                        <div class="fog-sub">Oynaning tagida senga maxsus taklif bor...</div>
+                        <div class="fog-progress-track">
+                            <div class="fog-progress-fill" id="fog-progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =====================================================
+                 2-EKRAN: ASOSIY SAVOL
+                 ===================================================== -->
+            <section id="screen-question" class="screen active center">
+                <div class="hero-emoji" id="question-emoji">💌</div>
+                <div><span class="pill">Maxsus taklif</span></div>
+                <h1 class="main-heading">Sen men bilan uchrashuvga chiqasanmi? ❤️</h1>
+                <p class="sub-message" id="question-sub">
+                    Senga juda chiroyli oqshom tayyorlamoqchiman...
+                </p>
+
+                <div class="btn-row">
+                    <button type="button" class="btn-yes" id="btn-yes">Ha ❤️</button>
+                    <button type="button" class="btn-no" id="btn-no">Yo‘q</button>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 3-EKRAN: KONTEKSTGA MOS REJALASHTIRUVCHI
+                 ===================================================== -->
+            <section id="screen-steps" class="screen">
+                <div class="step-header">
+                    <div class="step-top">
+                        <span class="step-badge" id="step-badge">1 / 4-qadam</span>
+                        <button type="button" class="btn-back" id="btn-back">← Orqaga</button>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="step-progress-fill"></div>
+                    </div>
+                </div>
+
+                <div id="step-body"></div>
+            </section>
+
+            <!-- =====================================================
+                 4-EKRAN: YAKUNIY UCHRASHUV CHIPTASI
+                 ===================================================== -->
+            <section id="screen-final" class="screen center">
+                <div class="hero-emoji">🥰💐</div>
+                <h2 class="step-title" style="color: var(--accent); font-size: 24px;">
+                    Uchrashuv tasdiqlandi! ❤️
+                </h2>
+                <p class="step-subtitle" style="margin-bottom: 0;">
+                    Bizning chiroyli uchrashuv chiptamiz tayyor:
+                </p>
+
+                <div class="ticket">
+                    <div class="ticket-row">
+                        <span class="ticket-icon">📍</span>
+                        <div>
+                            <div class="ticket-label">Joy</div>
+                            <div class="ticket-value" id="ticket-place">—</div>
+                        </div>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-icon" id="ticket-choice-icon">✨</span>
+                        <div>
+                            <div class="ticket-label" id="ticket-choice-label">Tanlov</div>
+                            <div class="ticket-value" id="ticket-choice">—</div>
+                        </div>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-icon">📅</span>
+                        <div>
+                            <div class="ticket-label">Sana</div>
+                            <div class="ticket-value" id="ticket-date">—</div>
+                        </div>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-icon">⏰</span>
+                        <div>
+                            <div class="ticket-label">Vaqt</div>
+                            <div class="ticket-value" id="ticket-time">—</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-primary-full" id="btn-copy">
+                    Nusxa olish
+                </button>
+                <a class="btn-telegram-full" id="btn-telegram" href="#" target="_blank" rel="noopener noreferrer">
+                    ✈️ Telegram orqali yuborish
+                </a>
+                <button type="button" class="btn-ghost-full" id="btn-restart">
+                    Qaytadan boshlash
+                </button>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Xabarnoma (Toast) -->
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // =========================================================
+            const PARTICLE_EMOJIS = ["❤️", "💕", "🌸", "🌷", "🌹", "✨", "⭐"];
+
+            const NO_SEQUENCE = [
+                { emoji: "🥺", text: "Rostdanmi? Yana bir o‘ylab ko‘r..." },
+                { emoji: "😔", text: "Qovoq uyma, birga juda zo‘r bo‘ladi!" },
+                { emoji: "💔", text: "Meni xafa qilma..." },
+                { emoji: "😭", text: "Baribir seni ko‘ndiraman!" }
+            ];
+
+            const STEP1_OPTIONS = [
+                { id: "kino", label: "🎬 Kino va popkorn" },
+                { id: "milliy", label: "🍽️ Milliy taomlar" },
+                { id: "qahva", label: "☕ Shinam kafe" },
+                { id: "sayr", label: "🧣 Kechki sayr va issiq choy" }
+            ];
+
+            const STEP2_MENUS = {
+                milliy: {
+                    title: "Qaysi taomni yeymiz? 🍽️",
+                    subtitle: "O‘zingga eng yoqqan taomni tanla:",
+                    ticketLabel: "Taom",
+                    ticketIcon: "🍲",
+                    options: [
+                        "🍜 Norin",
+                        "🍣 Sushi",
+                        "🥩 Tandir",
+                        "🍢 Shashlik",
+                        "🍲 Kalla poycha",
+                        "🥘 Beshbarmoq"
+                    ]
+                },
+                kino: {
+                    title: "Qaysi kinoga boramiz? 🎬",
+                    subtitle: "Kayfiyatimizga mos variantni belgilang:",
+                    ticketLabel: "Kino tanlovi",
+                    ticketIcon: "🎬",
+                    options: [
+                        "😂 Komediya kino",
+                        "💕 Romantik melodrama",
+                        "🚀 Jangari / Fantastika",
+                        "🍿 O‘zimizning eski joyga (zalga)"
+                    ]
+                },
+                qahva: {
+                    title: "Qanday shinam muhit tanlaymiz? ☕",
+                    subtitle: "Suhbatimiz yanada mazmunli o‘tishi uchun:",
+                    ticketLabel: "Kafe tanlovi",
+                    ticketIcon: "☕",
+                    options: [
+                        "☕ Issiq kofe va desert",
+                        "🍕 Pitsa va choy",
+                        "🍫 Shirinliklar va kakao",
+                        "🕯️ Sokin burchakda suhbat"
+                    ]
+                },
+                sayr: {
+                    title: "Qayerda sayr qilamiz? 🧣",
+                    subtitle: "Qishki chiroyli oqshom uchun issiq va shinam variant:",
+                    ticketLabel: "Sayr joyi",
+                    ticketIcon: "🧣",
+                    options: [
+                        "✨ Piyoda kechki sayr va chiroqlar",
+                        "☕ Issiq choy / kofe olib aylanish",
+                        "❄️ Bog‘da qishki sayr",
+                        "📸 Shahar markazida suratga tushish"
+                    ]
+                }
+            };
+
+            const STEP3_DATES = [
+                "20-dekabr (Yakshanba)",
+                "21-dekabr (Dushanba)",
+                "22-dekabr (Seshanba)",
+                "23-dekabr (Chorshanba)",
+                "24-dekabr (Payshanba)",
+                "25-dekabr (Juma)"
+            ];
+
+            const STEP4_TIMES = [
+                "Kunduzi 14:00",
+                "Kechqurun 17:00",
+                "Kechki 19:00",
+                "Kechroq 20:00"
+            ];
+
+            const state = {
+                fogCleared: false,
+                noCount: 0,
+                currentStep: 1,
+                placeId: "",
+                placeLabel: "",
+                choice: "",
+                date: "",
+                time: ""
+            };
+
+            // =========================================================
+            // DOM ELEMENTLAR
+            // =========================================================
+            const mainCard = document.getElementById("main-card");
+            const fogOverlay = document.getElementById("fog-overlay");
+            const fogCanvas = document.getElementById("fog-canvas");
+            const fogCtx = fogCanvas.getContext("2d", { willReadFrequently: true });
+            const fogUi = document.getElementById("fog-ui");
+            const fogProgressFill = document.getElementById("fog-progress-fill");
+
+            const screenQuestion = document.getElementById("screen-question");
+            const screenSteps = document.getElementById("screen-steps");
+            const screenFinal = document.getElementById("screen-final");
+
+            const questionEmoji = document.getElementById("question-emoji");
+            const questionSub = document.getElementById("question-sub");
+            const btnYes = document.getElementById("btn-yes");
+            const btnNo = document.getElementById("btn-no");
+
+            const stepBadge = document.getElementById("step-badge");
+            const stepProgressFill = document.getElementById("step-progress-fill");
+            const stepBody = document.getElementById("step-body");
+            const btnBack = document.getElementById("btn-back");
+
+            const ticketPlace = document.getElementById("ticket-place");
+            const ticketChoiceIcon = document.getElementById("ticket-choice-icon");
+            const ticketChoiceLabel = document.getElementById("ticket-choice-label");
+            const ticketChoice = document.getElementById("ticket-choice");
+            const ticketDate = document.getElementById("ticket-date");
+            const ticketTime = document.getElementById("ticket-time");
+
+            const btnCopy = document.getElementById("btn-copy");
+            const btnTelegram = document.getElementById("btn-telegram");
+            const btnRestart = document.getElementById("btn-restart");
+            const toastEl = document.getElementById("toast");
+
+            // =========================================================
+            // 1. ORQA FON SUZUVCHI EFFEKTI
+            // =========================================================
+            function initBackgroundFloat() {
+                const layer = document.getElementById("bg-float-layer");
+                if (!layer) return;
+                layer.innerHTML = "";
+                for (let i = 0; i < 14; i++) {
+                    const span = document.createElement("span");
+                    span.className = "bg-float-item";
+                    span.textContent = PARTICLE_EMOJIS[i % PARTICLE_EMOJIS.length];
+                    span.style.left = Math.random() * 96 + "%";
+                    span.style.fontSize = (14 + Math.random() * 14) + "px";
+                    span.style.animationDuration = (11 + Math.random() * 9) + "s";
+                    span.style.animationDelay = (Math.random() * 10) + "s";
+                    layer.appendChild(span);
+                }
+            }
+
+            // =========================================================
+            // 2. HAR BOSISHDA ZARRACHALAR EFFEKTI (6–10 ta)
+            // =========================================================
+            function spawnParticles(x, y, count) {
+                const total = typeof count === "number" ? count : (6 + Math.floor(Math.random() * 5));
+                for (let i = 0; i < total; i++) {
+                    const p = document.createElement("span");
+                    p.className = "tap-particle";
+                    p.textContent = PARTICLE_EMOJIS[Math.floor(Math.random() * PARTICLE_EMOJIS.length)];
+
+                    const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.5;
+                    const dist = 36 + Math.random() * 72;
+                    const tx = Math.cos(angle) * dist;
+                    const ty = Math.sin(angle) * dist - (40 + Math.random() * 60);
+                    const rot = (Math.random() - 0.5) * 100;
+                    const dur = 680 + Math.random() * 380;
+
+                    p.style.left = x + "px";
+                    p.style.top = y + "px";
+                    p.style.fontSize = (16 + Math.random() * 12) + "px";
+                    p.style.setProperty("--tx-mid", (tx * 0.45) + "px");
+                    p.style.setProperty("--ty-mid", (ty * 0.45 - 10) + "px");
+                    p.style.setProperty("--rot-mid", (rot * 0.5) + "deg");
+                    p.style.setProperty("--tx", tx + "px");
+                    p.style.setProperty("--ty", ty + "px");
+                    p.style.setProperty("--rot", rot + "deg");
+                    p.style.setProperty("--dur", dur + "ms");
+
+                    document.body.appendChild(p);
+                    setTimeout(function () {
+                        if (p.parentNode) p.parentNode.removeChild(p);
+                    }, dur + 60);
+                }
+            }
+
+            // Global bosish / tegish tinglovchisi
+            document.addEventListener("pointerdown", function (e) {
+                spawnParticles(e.clientX, e.clientY);
+            }, { passive: true });
+
+            // =========================================================
+            // 3. TUMANLI OYNA ARTISH (CANVAS)
+            // =========================================================
+            let isWiping = false;
+            let lastPt = null;
+            let moveCounter = 0;
+            const CLEAR_TARGET = 0.65; // ~65% tozalanganda muloyim ochiladi
+
+            function paintFog() {
+                const rect = mainCard.getBoundingClientRect();
+                const w = Math.max(1, Math.round(rect.width));
+                const h = Math.max(1, Math.round(rect.height));
+                const dpr = window.devicePixelRatio || 1;
+
+                fogCanvas.width = Math.round(w * dpr);
+                fogCanvas.height = Math.round(h * dpr);
+                fogCanvas.style.width = w + "px";
+                fogCanvas.style.height = h + "px";
+
+                fogCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                fogCtx.globalCompositeOperation = "source-over";
+                fogCtx.clearRect(0, 0, w, h);
+
+                // Yarim shaffof oq/pushti muzlagan oyna qatlami
+                const grad = fogCtx.createLinearGradient(0, 0, w, h);
+                grad.addColorStop(0, "rgba(255, 241, 242, 0.96)");
+                grad.addColorStop(0.5, "rgba(253, 242, 248, 0.95)");
+                grad.addColorStop(1, "rgba(255, 228, 230, 0.96)");
+                fogCtx.fillStyle = grad;
+                fogCtx.fillRect(0, 0, w, h);
+
+                // Yumshoq kondensat / bug' doiralari
+                for (let i = 0; i < 42; i++) {
+                    const cx = Math.random() * w;
+                    const cy = Math.random() * h;
+                    const r = 12 + Math.random() * 44;
+                    const mist = fogCtx.createRadialGradient(cx, cy, 0, cx, cy, r);
+                    mist.addColorStop(0, "rgba(255, 255, 255, 0.65)");
+                    mist.addColorStop(1, "rgba(255, 255, 255, 0)");
+                    fogCtx.fillStyle = mist;
+                    fogCtx.beginPath();
+                    fogCtx.arc(cx, cy, r, 0, Math.PI * 2);
+                    fogCtx.fill();
+                }
+
+                // Mayda suv tomchilari
+                for (let i = 0; i < 90; i++) {
+                    const dx = Math.random() * w;
+                    const dy = Math.random() * h;
+                    const dr = 1 + Math.random() * 3.2;
+                    fogCtx.beginPath();
+                    fogCtx.arc(dx, dy, dr, 0, Math.PI * 2);
+                    fogCtx.fillStyle = "rgba(255, 255, 255, 0.55)";
+                    fogCtx.fill();
+                }
+            }
+
+            function getLocalCoords(clientX, clientY) {
+                const rect = fogCanvas.getBoundingClientRect();
+                return {
+                    x: clientX - rect.left,
+                    y: clientY - rect.top
+                };
+            }
+
+            function eraseFogAt(x, y) {
+                const radius = 34;
+                fogCtx.globalCompositeOperation = "destination-out";
+
+                function stampSoftCircle(px, py) {
+                    const g = fogCtx.createRadialGradient(px, py, radius * 0.22, px, py, radius);
+                    g.addColorStop(0, "rgba(0, 0, 0, 1)");
+                    g.addColorStop(0.65, "rgba(0, 0, 0, 0.85)");
+                    g.addColorStop(1, "rgba(0, 0, 0, 0)");
+                    fogCtx.fillStyle = g;
+                    fogCtx.beginPath();
+                    fogCtx.arc(px, py, radius, 0, Math.PI * 2);
+                    fogCtx.fill();
+                }
+
+                if (lastPt) {
+                    const dx = x - lastPt.x;
+                    const dy = y - lastPt.y;
+                    const dist = Math.hypot(dx, dy);
+                    const steps = Math.max(1, Math.ceil(dist / 8));
+                    for (let i = 1; i <= steps; i++) {
+                        stampSoftCircle(lastPt.x + (dx * i) / steps, lastPt.y + (dy * i) / steps);
+                    }
+                } else {
+                    stampSoftCircle(x, y);
+                }
+                lastPt = { x: x, y: y };
+            }
+
+            function measureFogCleared() {
+                if (state.fogCleared) return;
+                const w = fogCanvas.width;
+                const h = fogCanvas.height;
+                if (w === 0 || h === 0) return;
+
+                let data;
+                try {
+                    data = fogCtx.getImageData(0, 0, w, h).data;
+                } catch (err) {
+                    return;
+                }
+
+                const step = 16;
+                let total = 0;
+                let cleared = 0;
+                for (let y = 0; y < h; y += step) {
+                    for (let x = 0; x < w; x += step) {
+                        total++;
+                        const alpha = data[(y * w + x) * 4 + 3];
+                        if (alpha < 100) cleared++;
+                    }
+                }
+
+                const ratio = total > 0 ? cleared / total : 0;
+                const pct = Math.min(100, Math.round((ratio / CLEAR_TARGET) * 100));
+                fogProgressFill.style.width = pct + "%";
+
+                if (ratio >= CLEAR_TARGET) {
+                    revealUnderFog();
+                }
+            }
+
+            function revealUnderFog() {
+                if (state.fogCleared) return;
+                state.fogCleared = true;
+                fogProgressFill.style.width = "100%";
+                fogOverlay.classList.add("hidden-fog");
+                const rect = mainCard.getBoundingClientRect();
+                spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
+            }
+
+            // Mouse hodisalari
+            fogCanvas.addEventListener("mousedown", function (e) {
+                if (state.fogCleared) return;
+                isWiping = true;
+                lastPt = null;
+                fogUi.style.opacity = "0.35";
+                const pt = getLocalCoords(e.clientX, e.clientY);
+                eraseFogAt(pt.x, pt.y);
+            });
+
+            window.addEventListener("mousemove", function (e) {
+                if (!isWiping || state.fogCleared) return;
+                const pt = getLocalCoords(e.clientX, e.clientY);
+                eraseFogAt(pt.x, pt.y);
+                moveCounter++;
+                if (moveCounter % 5 === 0) measureFogCleared();
+            });
+
+            window.addEventListener("mouseup", function () {
+                if (!isWiping) return;
+                isWiping = false;
+                lastPt = null;
+                measureFogCleared();
+            });
+
+            // Touch hodisalari (touch-action: none + preventDefault)
+            fogCanvas.addEventListener("touchstart", function (e) {
+                if (state.fogCleared) return;
+                e.preventDefault();
+                if (!e.touches || !e.touches[0]) return;
+                isWiping = true;
+                lastPt = null;
+                fogUi.style.opacity = "0.35";
+                const pt = getLocalCoords(e.touches[0].clientX, e.touches[0].clientY);
+                eraseFogAt(pt.x, pt.y);
+            }, { passive: false });
+
+            fogCanvas.addEventListener("touchmove", function (e) {
+                if (!isWiping || state.fogCleared) return;
+                e.preventDefault();
+                if (!e.touches || !e.touches[0]) return;
+                const pt = getLocalCoords(e.touches[0].clientX, e.touches[0].clientY);
+                eraseFogAt(pt.x, pt.y);
+                moveCounter++;
+                if (moveCounter % 4 === 0) measureFogCleared();
+            }, { passive: false });
+
+            fogCanvas.addEventListener("touchend", function () {
+                if (!isWiping) return;
+                isWiping = false;
+                lastPt = null;
+                measureFogCleared();
+            });
+
+            // Oyna o'lchami o'zgarganda canvasni yangilash
+            let resizeTimer = null;
+            window.addEventListener("resize", function () {
+                if (state.fogCleared) return;
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(paintFog, 120);
+            });
+
+            // =========================================================
+            // 4. EKRANLARNI ALMASHISH VA SAVOL MANTIQI
+            // =========================================================
+            function showScreen(target) {
+                screenQuestion.classList.remove("active");
+                screenSteps.classList.remove("active");
+                screenFinal.classList.remove("active");
+                void target.offsetWidth;
+                target.classList.add("active");
+            }
+
+            btnNo.addEventListener("click", function () {
+                const item = NO_SEQUENCE[state.noCount % NO_SEQUENCE.length];
+                questionEmoji.textContent = item.emoji;
+                questionSub.textContent = item.text;
+                state.noCount++;
+
+                const yesScale = Math.min(1.42, 1 + state.noCount * 0.09);
+                const noScale = Math.max(0.68, 1 - state.noCount * 0.07);
+                btnYes.style.transform = "scale(" + yesScale + ")";
+                btnNo.style.transform = "scale(" + noScale + ")";
+            });
+
+            btnYes.addEventListener("click", function () {
+                const rect = btnYes.getBoundingClientRect();
+                spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 18);
+                state.currentStep = 1;
+                showScreen(screenSteps);
+                renderStep();
+            });
+
+            // =========================================================
+            // 5. KONTEKSTGA MOS 4 QADAMLI REJALASHTIRUVCHI
+            // =========================================================
+            function renderStep() {
+                const step = state.currentStep;
+                stepBadge.textContent = step + " / 4-qadam";
+                stepProgressFill.style.width = (step * 25) + "%";
+                btnBack.style.visibility = "visible";
+
+                let title = "";
+                let subtitle = "";
+                let htmlOptions = "";
+
+                if (step === 1) {
+                    title = "Qayerda uchrashamiz? 💖";
+                    subtitle = "Bugungi uchrashuvimiz uchun yo‘nalishni tanla:";
+                    htmlOptions = STEP1_OPTIONS.map(function (opt) {
+                        const sel = state.placeId === opt.id ? " selected" : "";
+                        return (
+                            '<button type="button" class="option-btn' + sel + '" data-step="1" data-id="' + opt.id + '" data-value="' + escapeAttr(opt.label) + '">' +
+                                '<span class="option-label">' + opt.label + '</span>' +
+                                '<span class="radio-dot"></span>' +
+                            '</button>'
+                        );
+                    }).join("");
+                } else if (step === 2) {
+                    const cfg = STEP2_MENUS[state.placeId] || STEP2_MENUS.milliy;
+                    title = cfg.title;
+                    subtitle = cfg.subtitle;
+                    htmlOptions = cfg.options.map(function (opt) {
+                        const sel = state.choice === opt ? " selected" : "";
+                        return (
+                            '<button type="button" class="option-btn' + sel + '" data-step="2" data-value="' + escapeAttr(opt) + '">' +
+                                '<span class="option-label">' + opt + '</span>' +
+                                '<span class="radio-dot"></span>' +
+                            '</button>'
+                        );
+                    }).join("");
+                } else if (step === 3) {
+                    title = "Qachon boramiz? 📅";
+                    subtitle = "20-dekabr yoki undan keyingi qulay kunni tanla:";
+                    htmlOptions = STEP3_DATES.map(function (opt) {
+                        const sel = state.date === opt ? " selected" : "";
+                        return (
+                            '<button type="button" class="option-btn' + sel + '" data-step="3" data-value="' + escapeAttr(opt) + '">' +
+                                '<span class="option-label">' + opt + '</span>' +
+                                '<span class="radio-dot"></span>' +
+                            '</button>'
+                        );
+                    }).join("");
+                } else if (step === 4) {
+                    title = "Soat nechada? ⏰";
+                    subtitle = "O‘zingga eng qulay vaqtni belgilab qo‘y:";
+                    htmlOptions = STEP4_TIMES.map(function (opt) {
+                        const sel = state.time === opt ? " selected" : "";
+                        return (
+                            '<button type="button" class="option-btn' + sel + '" data-step="4" data-value="' + escapeAttr(opt) + '">' +
+                                '<span class="option-label">' + opt + '</span>' +
+                                '<span class="radio-dot"></span>' +
+                            '</button>'
+                        );
+                    }).join("");
+                }
+
+                stepBody.innerHTML =
+                    '<h2 class="step-title">' + title + '</h2>' +
+                    '<p class="step-subtitle">' + subtitle + '</p>' +
+                    '<div class="options-list">' + htmlOptions + '</div>';
+
+                const buttons = stepBody.querySelectorAll(".option-btn");
+                buttons.forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        buttons.forEach(function (b) { b.classList.remove("selected"); });
+                        btn.classList.add("selected");
+
+                        const stepNum = Number(btn.getAttribute("data-step"));
+                        const value = btn.getAttribute("data-value") || "";
+
+                        if (stepNum === 1) {
+                            const newId = btn.getAttribute("data-id") || "milliy";
+                            if (state.placeId !== newId) {
+                                state.choice = "";
+                            }
+                            state.placeId = newId;
+                            state.placeLabel = value;
+                            setTimeout(function () {
+                                state.currentStep = 2;
+                                renderStep();
+                            }, 180);
+                        } else if (stepNum === 2) {
+                            state.choice = value;
+                            setTimeout(function () {
+                                state.currentStep = 3;
+                                renderStep();
+                            }, 180);
+                        } else if (stepNum === 3) {
+                            state.date = value;
+                            setTimeout(function () {
+                                state.currentStep = 4;
+                                renderStep();
+                            }, 180);
+                        } else if (stepNum === 4) {
+                            state.time = value;
+                            setTimeout(function () {
+                                openFinalTicket();
+                            }, 200);
+                        }
+                    });
+                });
+            }
+
+            btnBack.addEventListener("click", function () {
+                if (state.currentStep > 1) {
+                    state.currentStep--;
+                    renderStep();
+                } else {
+                    showScreen(screenQuestion);
+                }
+            });
+
+            function escapeAttr(str) {
+                return String(str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
+            }
+
+            // =========================================================
+            // 6. YAKUNIY CHIPTA, NUSXALASH VA QAYTA BOSHLASH
+            // =========================================================
+            function openFinalTicket() {
+                const cfg = STEP2_MENUS[state.placeId] || STEP2_MENUS.milliy;
+                ticketPlace.textContent = state.placeLabel;
+                ticketChoiceIcon.textContent = cfg.ticketIcon;
+                ticketChoiceLabel.textContent = cfg.ticketLabel;
+                ticketChoice.textContent = state.choice;
+                ticketDate.textContent = state.date;
+                ticketTime.textContent = state.time;
+
+                if (btnTelegram) {
+                    const msg = encodeURIComponent(getFormattedMessage());
+                    btnTelegram.href = "https://t.me/share/url?url=&text=" + msg;
+                }
+
+                showScreen(screenFinal);
+                const rect = mainCard.getBoundingClientRect();
+                spawnParticles(rect.left + rect.width / 2, rect.top + 80, 18);
+            }
+
+            function getFormattedMessage() {
+                const cfg = STEP2_MENUS[state.placeId] || STEP2_MENUS.milliy;
+                return (
+                    "Uchrashuv tasdiqlandi! ❤️\n\n" +
+                    "📍 Joy: " + state.placeLabel + "\n" +
+                    cfg.ticketIcon + " " + cfg.ticketLabel + ": " + state.choice + "\n" +
+                    "📅 Sana: " + state.date + "\n" +
+                    "⏰ Vaqt: " + state.time
+                );
+            }
+
+            let toastTimer = null;
+            function showToast(msg) {
+                toastEl.textContent = msg;
+                toastEl.classList.add("show");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    toastEl.classList.remove("show");
+                }, 2500);
+            }
+
+            function fallbackCopy(text) {
+                const ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.left = "-9999px";
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                let ok = false;
+                try {
+                    ok = document.execCommand("copy");
+                } catch (err) {
+                    ok = false;
+                }
+                document.body.removeChild(ta);
+                return ok;
+            }
+
+            btnCopy.addEventListener("click", function () {
+                const text = getFormattedMessage();
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+                    navigator.clipboard.writeText(text).then(function () {
+                        showToast("Nusxalandi! Menga yuborishing mumkin 💌");
+                    }).catch(function () {
+                        if (fallbackCopy(text)) {
+                            showToast("Nusxalandi! Menga yuborishing mumkin 💌");
+                        } else {
+                            showToast("Nusxalab bo‘lmadi, iltimos qo‘lda belgilang");
+                        }
+                    });
+                } else if (fallbackCopy(text)) {
+                    showToast("Nusxalandi! Menga yuborishing mumkin 💌");
+                } else {
+                    showToast("Nusxalab bo‘lmadi, iltimos qo‘lda belgilang");
+                }
+            });
+
+            btnRestart.addEventListener("click", function () {
+                state.fogCleared = false;
+                state.noCount = 0;
+                state.currentStep = 1;
+                state.placeId = "";
+                state.placeLabel = "";
+                state.choice = "";
+                state.date = "";
+                state.time = "";
+
+                questionEmoji.textContent = "💌";
+                questionSub.textContent = "Senga juda chiroyli oqshom tayyorlamoqchiman...";
+                btnYes.style.transform = "scale(1)";
+                btnNo.style.transform = "scale(1)";
+
+                fogProgressFill.style.width = "0%";
+                fogUi.style.opacity = "1";
+                fogOverlay.classList.remove("hidden-fog");
+
+                showScreen(screenQuestion);
+                requestAnimationFrame(paintFog);
+            });
+
+            // =========================================================
+            // ILOVANI ISHGA TUSHIRISH
+            // =========================================================
+            initBackgroundFloat();
+            requestAnimationFrame(paintFog);
+        })();
+    </script>
+</body>
+</html>
+```
